@@ -1,0 +1,20 @@
+{
+  "name": "rundown-e2e",
+  "version": "1.0.0",
+  "description": "Playwright E2E tests for a rundown list (TodoMVC stand-in)",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report report",
+    "setup": "npm ci && npx playwright install chromium"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
