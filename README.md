@@ -6,7 +6,7 @@ and a completed todo is a floated item.
 
 ## How to run
 
-You need Node 20 or newer and an internet connection.
+You need Node 18 or newer and an internet connection.
 
     npm run setup     (installs dependencies and the Chromium browser)
     npm test          (runs the tests)
