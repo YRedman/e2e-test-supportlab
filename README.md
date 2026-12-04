@@ -1,47 +1,63 @@
-# Rundown list – E2E tests (Target C: TodoMVC)
+# Rundown list E2E tests (Target C: TodoMVC)
 
-Playwright + TypeScript UI tests against https://demo.playwright.dev/todomvc, used as a stand-in
-for a rundown list (todo = rundown item, completed = **floated**).
+Playwright and TypeScript tests for https://demo.playwright.dev/todomvc.
+I used TodoMVC as a stand-in for a rundown list: a todo is a rundown item,
+and a completed todo is a floated item.
 
-## Run it
-Prerequisites: **Node 18+** and internet access (macOS, Windows or Linux).
+## How to run
 
-```bash
-npm run setup   # npm ci + downloads the Chromium browser for Playwright
-npm test        # runs the tests headless
-npm run report  # opens the HTML report
-```
-Evidence of a run: the HTML report (with a screenshot for every test) is committed in [`report/`](report/index.html).
+You need Node 20 or newer and an internet connection.
 
-## Approach
-- **Two scenarios**, each a readable sequence of `test.step`s that asserts *list and counter together* after every action:
-  1. **Build & edit**: add 3 items → rename → float → un-float → delete → delete the rest (footer disappears).
-  2. **Filter**: Active / Completed (floated) / All views show the right items in the right order, the
-     counter ignores the filter, floating an item from the Active view removes it from that view, and
-     *Clear completed* removes only floated items.
-- **Page object** (`tests/pages/RundownPage.ts`) holds all selectors and actions; specs read as behaviour.
-- **Fixture** gives every test its own page object on a fresh, empty list (new browser context) and checks
-  it really is empty first.
-- **Own, unique data**: titles carry a timestamp + random suffix, so tests run alone, in any order, in parallel.
-- **Resilient locators**: roles, placeholders and `data-testid`s, no CSS/XPath; only web-first assertions, no fixed waits.
+    npm run setup     (installs dependencies and the Chromium browser)
+    npm test          (runs the tests)
+    npm run report    (opens the HTML report)
 
-## What I chose not to automate (and why)
-- **Targets A and B**: C covers the rundown behaviours (add/edit/float/delete/filter) with the least
-  setup and no shared, resetting data.
-- Persistence after reload, keyboard edge cases (Escape cancels edit, empty title deletes), toggle-all,
-  cross-browser runs: useful, but with a 1–2 scenario budget they add breadth rather than depth.
+A report from a passing run, with screenshots, is in the `report` folder.
+
+## What I automated and why
+
+I chose two scenarios that cover the main rundown actions. After every step,
+each test checks both the list and the counter.
+
+1. Build and edit: add 3 items, rename one, float it, un-float it, then delete
+   all items until the list is empty.
+2. Filters: check that Active, Completed (floated) and All show the right items
+   in the right order, that the counter doesn't change with the filter, and that
+   Clear completed only removes floated items.
+
+How the tests are built:
+- All selectors and actions are in one page object (tests/pages/RundownPage.ts),
+  so the tests read like steps a user would take.
+- Each test starts with a new, empty list and creates its own data. Titles
+  include a timestamp, so tests can run alone, in any order or in parallel.
+- Locators use roles, placeholders and test IDs, not CSS or XPath.
+  There are no fixed waits.
+
+## What I did not automate
+
+- Targets A and B. Target C covers the rundown actions with the least setup
+  and no shared data that resets.
+- Reload persistence, keyboard cases (Escape, empty title), toggle all and
+  other browsers. These are useful, but with only 1 or 2 scenarios
+  I chose depth over breadth.
 
 ## Assumptions
-- "Floated" maps to TodoMVC's *completed*; the "Completed" filter is the floated view.
-- The counter ("N items left") counts non-floated items regardless of the active filter.
-- No known defects were found, so there are no `test.fail()`/`skip` tests.
 
-## Slow or unavailable site
-The demo is a public site. The config uses generous timeouts (20 s navigation, 10 s assertions) and
-**1 retry**, so a slow network doesn't fail the run. A test that only passes on retry is marked *flaky*
-in the report. If the site is down, the tests fail in the fixture's `goto()` step, which makes the cause clear.
+- "Floated" is the same as "completed" in TodoMVC.
+- The "items left" counter only counts items that are not floated,
+  whatever filter is selected.
+- I found no defects, so no tests are marked as failing or skipped.
+
+## If the site is slow or down
+
+The demo is a public site, so the tests use longer timeouts (20 s for page
+loads, 10 s for checks) and retry once. A test that only passes on retry is
+marked as flaky in the report. If the site is down, the tests fail at the
+first page load, so the cause is easy to see.
 
 ## With more time
-- The behaviours listed above, plus Firefox/WebKit projects and a CI workflow (GitHub Actions) that publishes the report.
-- Target A: implement SPEC-1…4 as a small module with unit tests (boundary cases such as `59:59`, `60:00`, bad input).
-- Visual check of colours (e.g. over/under red/green) where the real app has them.
+
+- Add the cases listed above, run on Firefox and WebKit, and add a GitHub
+  Actions workflow that runs the tests and publishes the report.
+- Target A: implement the timing rules (SPEC-1 to SPEC-4) and unit test edge
+  cases like 59:59, 60:00 and invalid input.
