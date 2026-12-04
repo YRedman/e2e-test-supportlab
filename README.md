@@ -30,8 +30,8 @@ How the tests are built:
   so the tests read like steps a user would take.
 - Each test starts with a new, empty list and creates its own data. Titles
   include a timestamp, so tests can run alone, in any order or in parallel.
-- Locators use roles, placeholders and test IDs, not CSS or XPath.
-  There are no fixed waits.
+- Locators use roles, placeholders and test IDs, not CSS or XPath to keep integrity of locators.
+  There are also no fixed waits.
 
 ## What I did not automate
 
@@ -47,6 +47,7 @@ How the tests are built:
 - The "items left" counter only counts items that are not floated,
   whatever filter is selected.
 - I found no defects, so no tests are marked as failing or skipped.
+- Playwright is pinned to 1.61 because it is the last version that supports Node 18.
 
 ## If the site is slow or down
 
